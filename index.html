@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asesmen Formatif: Barisan dan Deret</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #2d3748;
+        }
+
+        .page {
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(15px);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 2.5rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .math-text {
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #1a202c;
+        }
+        
+        .option-button {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+            color: #2d3748;
+            border-radius: 16px;
+            padding: 1.25rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+            text-align: left;
+            width: 100%;
+            font-weight: 500;
+        }
+        
+        .option-button:hover {
+            background: linear-gradient(145deg, #e2e8f0, #cbd5e0);
+            border-color: #4c51bf;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(76, 81, 191, 0.2);
+        }
+        
+        .option-button.selected {
+            background: linear-gradient(145deg, #4c51bf, #5a67d8);
+            color: #ffffff;
+            border-color: #4c51bf;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(76, 81, 191, 0.4);
+        }
+
+        .nav-button, #start-exam, #retry-button {
+            background: linear-gradient(145deg, #4c51bf, #5a67d8);
+            color: #ffffff;
+            font-weight: 600;
+            border-radius: 16px;
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            box-shadow: 0 8px 20px rgba(76, 81, 191, 0.3);
+        }
+
+        .nav-button:hover, #start-exam:hover, #retry-button:hover {
+            background: linear-gradient(145deg, #3c366b, #4c51bf);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(76, 81, 191, 0.4);
+        }
+        
+        .canvas-container {
+            border: 2px solid rgba(0,0,0,0.1);
+            border-radius: 20px;
+            margin-top: 1.5rem;
+            overflow: hidden;
+            position: relative;
+            background: #f7fafc;
+        }
+        canvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+        
+        .question-panel-item {
+            width: 3rem;
+            height: 3rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 12px;
+            font-weight: 600;
+            color: #4a5568;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            font-size: 1rem;
+        }
+        
+        .question-panel-item:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .question-panel-item.answered {
+            background: linear-gradient(145deg, #48bb78, #38a169);
+            color: #ffffff;
+            box-shadow: 0 8px 20px rgba(72, 187, 120, 0.3);
+        }
+        
+        .question-panel-item.flagged {
+            background: linear-gradient(145deg, #ed8936, #dd6b20);
+            color: #ffffff;
+            box-shadow: 0 8px 20px rgba(237, 137, 54, 0.3);
+        }
+        
+        .question-panel-item.current {
+            background: linear-gradient(145deg, #4c51bf, #5a67d8);
+            color: #ffffff;
+            transform: scale(1.15) translateY(-2px);
+            box-shadow: 0 12px 25px rgba(76, 81, 191, 0.4);
+            z-index: 10;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            margin: auto;
+            padding: 2.5rem;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .floating-elements {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: -1;
+        }
+        .floating-circle {
+            position: absolute; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 12s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(180deg); }
+        }
+
+        #signature-pad {
+            border: 2px dashed #a0aec0;
+            border-radius: 0.5rem;
+            background-color: #f7fafc;
+        }
+        .summary-frame {
+            border: 4px solid;
+            border-image: linear-gradient(to right, #667eea, #764ba2) 1;
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1rem;
+        }
+
+        .tool-button {
+            width: 3.5rem;
+            height: 3.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            background-color: #e2e8f0;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            border: 2px solid transparent;
+        }
+
+        .tool-button.active {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(76, 81, 191, 0.5);
+            background: linear-gradient(145deg, #4c51bf, #5a67d8);
+            color: white;
+            border-color: rgba(255,255,255,0.5);
+        }
+
+        #mouse-tracker {
+            position: absolute;
+            background: rgba(150, 150, 150, 0.5);
+            border: 1px solid rgba(0, 0, 0, 0.7);
+            border-radius: 50%;
+            pointer-events: none;
+            display: none;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+        }
+        
+        .toggle-details-btn {
+            background-color: #eef2ff;
+            color: #4338ca;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 0.75rem;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            border: 1px solid #c7d2fe;
+        }
+        .toggle-details-btn:hover {
+            background-color: #e0e7ff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="floating-elements">
+        <div class="floating-circle" style="width: 100px; height: 100px; top: 10%; left: 10%; animation-delay: 0s;"></div>
+        <div class="floating-circle" style="width: 60px; height: 60px; top: 20%; right: 15%; animation-delay: 2s;"></div>
+        <div class="floating-circle" style="width: 80px; height: 80px; bottom: 20%; left: 20%; animation-delay: 4s;"></div>
+        <div class="floating-circle" style="width: 120px; height: 120px; bottom: 10%; right: 10%; animation-delay: 1s;"></div>
+    </div>
+
+    <!-- Kontainer Halaman untuk Transisi -->
+    <div id="page-container" class="w-full">
+
+        <!-- Halaman Login -->
+        <div id="login-page" class="page card w-full max-w-lg text-center p-8 mx-auto">
+            <h1 class="text-4xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 to-purple-600">Asesmen Formatif</h1>
+            <h2 class="text-2xl font-semibold mb-6 text-gray-700">Barisan dan Deret</h2>
+            <p class="text-gray-600 mb-8">Silakan masukkan nama dan pilih kelas Anda untuk memulai asesmen.</p>
+            <div class="mb-4">
+                <input id="nama-siswa" type="text" placeholder="Nama Lengkap" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+            </div>
+            <div class="mb-6">
+                <select id="kelas-siswa" class="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                    <option value="" disabled selected>Pilih Kelas</option>
+                    <option value="Kelas X-A">Kelas X-A</option>
+                    <option value="Kelas X-B">Kelas X-B</option>
+                    <option value="Kelas X-C">Kelas X-C</option>
+                    <option value="Kelas X-D">Kelas X-D</option>
+                    <option value="Kelas X-E">Kelas X-E</option>
+                    <option value="Kelas X-F">Kelas X-F</option>
+                </select>
+            </div>
+            <button id="start-exam" class="w-full py-3 text-lg">Mulai Asesmen</button>
+            <p class="text-xs text-gray-500 mt-6">Design by Penta Putra Purnomo, S.Pd</p>
+        </div>
+
+        <!-- Halaman Ujian -->
+        <div id="exam-page" class="page hidden w-full max-w-6xl mx-auto">
+            <div class="fixed top-0 left-0 right-0 bg-white bg-opacity-30 backdrop-blur-md z-50 shadow-md">
+                <div class="max-w-6xl mx-auto py-3 px-4 md:px-8 flex flex-row justify-between items-center">
+                    <div id="question-panel" class="flex flex-row flex-wrap gap-2 max-w-[65%]"></div>
+                    <button id="finish-exam-top" class="bg-green-600 text-white px-4 py-2 md:px-6 md:py-3 rounded-xl font-semibold hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-lg">Kumpulkan</button>
+                </div>
+            </div>
+
+            <div class="mt-28 w-full">
+                <div class="card p-6 md:p-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <span id="question-counter" class="text-gray-600 text-lg font-semibold">Soal 1 dari 10</span>
+                        <span id="timer" class="text-red-500 font-bold text-xl bg-red-100 px-4 py-2 rounded-xl">Waktu: 00:00</span>
+                    </div>
+                    <div id="question-area" class="mb-6">
+                        <p class="math-text text-gray-800 mb-6" id="question-text"></p>
+                        <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    </div>
+                    <div class="mt-8">
+                        <div class="flex flex-row justify-center items-center space-x-4 mb-4">
+                            <button id="pen-tool" class="tool-button active" title="Pena">✏️</button>
+                            <button id="eraser-tool" class="tool-button" title="Penghapus">🧼</button>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-gray-600 text-sm">Ukuran:</span>
+                                <input type="range" id="eraser-size-slider" min="5" max="50" value="20" class="w-24 md:w-32">
+                            </div>
+                            <button id="reset-tool" class="tool-button" title="Bersihkan">🔄</button>
+                        </div>
+                        <div class="canvas-container">
+                            <canvas id="scratchpad" class="w-full h-[600px]"></canvas>
+                            <div id="mouse-tracker"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="fixed bottom-0 left-0 right-0 bg-white bg-opacity-30 backdrop-blur-md shadow-lg p-4 z-40">
+                <div class="flex justify-between items-center max-w-5xl mx-auto">
+                    <button id="prev-button" class="nav-button px-4 py-2 text-2xl font-bold">‹</button>
+                    <button id="flag-button" class="bg-yellow-500 text-white px-6 py-3 rounded-xl font-semibold hover:bg-yellow-600 transition-colors w-full sm:w-auto shadow-md">Ragu-ragu</button>
+                    <button id="next-button" class="nav-button px-4 py-2 text-2xl font-bold">›</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Halaman Hasil -->
+        <div id="result-page" class="page hidden w-full max-w-4xl p-4 md:p-8 mx-auto">
+            <div class="card report-card relative">
+                <div id="confetti-container" class="confetti-effect"></div>
+                <h1 id="report-title" class="text-4xl font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 to-purple-600">Hasil Asesmen</h1>
+                
+                <div class="summary-frame">
+                    <div id="report-info" class="text-center mb-6">
+                        <p class="text-xl">Nama: <span id="result-name" class="font-semibold"></span></p>
+                        <p class="text-xl">Kelas: <span id="result-class" class="font-semibold"></span></p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div id="score-box" class="p-6 rounded-xl text-center flex flex-col justify-center items-center bg-blue-50 border border-blue-200">
+                            <h2 class="text-2xl font-bold text-blue-800">NILAI</h2>
+                            <p id="final-score" class="text-6xl font-extrabold mt-2 text-blue-800">0</p>
+                        </div>
+                        <div id="keterangan-box" class="p-6 rounded-xl text-center bg-gray-50 border border-gray-200">
+                        </div>
+                    </div>
+                </div>
+                <p class="text-center font-semibold text-indigo-700 -mt-2 mb-8">Jangan lupa SCREENSHOT bagian ini ya!</p>
+
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold mb-4 text-center">Ringkasan Jawaban</h2>
+                    <div id="summary-table" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+                
+                <div id="signature-section" class="mt-8">
+                    <div class="relative flex justify-around items-end">
+                        <div class="text-center text-sm">
+                            <p class="font-semibold">Waktu Selesai</p>
+                            <p id="waktu-pengerjaan">-</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-60 mx-auto flex justify-end mb-1">
+                                <button id="reset-signature" class="bg-red-100 text-red-700 rounded-md px-2 py-0.5 text-xs hover:bg-red-200" title="Hapus TTD">Reset TTD</button>
+                            </div>
+                            <div class="w-60 h-28 mx-auto">
+                               <canvas id="signature-pad"></canvas>
+                            </div>
+                            <div class="mt-2 text-center">
+                                <p class="font-semibold truncate" id="nama-ttd"></p>
+                                <div class="w-60 h-px bg-gray-700 mx-auto mt-1"></div>
+                            </div>
+                        </div>
+                        <div class="text-center text-sm">
+                            <p class="font-semibold">Tanggal Asesmen</p>
+                            <p id="tanggal-pengerjaan">-</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-center mt-8">
+                    <button id="retry-button" class="py-3 text-lg">Coba Lagi</button>
+                </div>
+            </div>
+        </div>
+
+    </div> <!-- Akhir dari page-container -->
+
+    <!-- Modal Konfirmasi -->
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content w-11/12 sm:w-1/2 md:w-1/3">
+            <p id="modal-message" class="mb-6 text-xl text-gray-700"></p>
+            <div id="modal-buttons" class="flex justify-end gap-4">
+                <button id="modal-cancel" class="nav-button bg-gray-400 hover:bg-gray-500"></button>
+                <button id="modal-confirm" class="nav-button"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Lanjutkan Sesi -->
+    <div id="resume-modal" class="modal">
+        <div class="modal-content w-11/12 sm:w-1/2 md:w-1/3">
+            <p class="mb-6 text-xl text-gray-700">Ditemukan sesi asesmen yang belum selesai. Apakah Anda ingin melanjutkannya?</p>
+            <div class="flex justify-end gap-4">
+                <button id="resume-new" class="nav-button bg-gray-400 hover:bg-gray-500">Mulai Baru</button>
+                <button id="resume-confirm" class="nav-button">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- BANK SOAL ---
+        const bankSoal = {
+            aritmatikaA: [
+                { question: `Suku ke-20 dari barisan aritmetika 12, 19, 26, 33, ... adalah ....`, options: [`138`, `145`, `152`, `159`, `235`], answer: `145` },
+                { question: `Rumus umum suku ke-n dari barisan aritmetika 4, 9, 14, 19, ... adalah ....`, options: [`$U_n = 5n + 1$`, `$U_n = 5n - 1$`, `$U_n = 4n + 1$`, `$U_n = 4n - 1$`, `$U_n = n + 5$`], answer: `$U_n = 5n - 1$` },
+                { question: `Diketahui suku ke-5 dan suku ke-12 dari suatu barisan aritmetika berturut-turut adalah 19 dan 47. Suku ke-20 dari barisan tersebut adalah ....`, options: [`64`, `75`, `79`, `83`, `87`], answer: `79` },
+                { question: `Hasil dari penjumlahan 5 + 9 + 13 + ... + 101 adalah ....`, options: [`1.272`, `1.300`, `1.325`, `1.350`, `1.378`], answer: `1.325` },
+                { question: `Suku ke-4 dan suku ke-9 suatu deret aritmetika berturut-turut adalah 17 dan 37. Jumlah 10 suku pertama deret tersebut adalah ....`, options: [`41`, `210`, `230`, `240`, `250`], answer: `230` },
+                { question: `Budi memulai sebuah usaha dengan keuntungan pada bulan pertama sebesar Rp8.000.000,00. Setiap bulan, keuntungannya selalu bertambah sebesar Rp1.500.000,00 dari bulan sebelumnya. Jumlah total keuntungan Budi setelah usahanya berjalan selama 2 tahun adalah ....`, options: [`Rp42.500.000,00`, `Rp195.000.000,00`, `Rp588.000.000,00`, `Rp600.000.000,00`, `Rp606.000.000,00`], answer: `Rp606.000.000,00` }
+            ],
+            aritmatikaB: [
+                { question: `Suku ke-30 dari barisan aritmetika 8, 13, 18, 23, ... adalah ....`, options: [`148`, `153`, `158`, `163`, `243`], answer: `153` },
+                { question: `Rumus umum suku ke-n dari barisan aritmetika 7, 11, 15, 19, ... adalah ....`, options: [`$U_n = 4n + 3$`, `$U_n = 4n - 3$`, `$U_n = 7n - 4$`, `$U_n = 3n + 4$`, `$U_n = n + 4$`], answer: `$U_n = 4n + 3$` },
+                { question: `Diketahui suku ke-6 dan suku ke-15 dari suatu barisan aritmetika berturut-turut adalah 25 dan 61. Suku ke-25 dari barisan tersebut adalah ....`, options: [`91`, `97`, `101`, `105`, `109`], answer: `101` },
+                { question: `Hasil dari penjumlahan 4 + 10 + 16 + ... + 148 adalah ....`, options: [`1.800`, `1.850`, `1.900`, `1.950`, `2.050`], answer: `1.900` },
+                { question: `Suku ke-3 dan suku ke-8 suatu deret aritmetika berturut-turut adalah 14 dan 39. Jumlah 12 suku pertama deret tersebut adalah ....`, options: [`59`, `248`, `345`, `378`, `412`], answer: `378` },
+                { question: `Seorang karyawan menerima gaji pada bulan pertama sebesar Rp3.000.000,00. Setiap bulan, gajinya naik sebesar Rp100.000,00. Jumlah total gaji yang diterima karyawan tersebut selama 1 tahun pertama adalah ....`, options: [`Rp42.600.000,00`, `Rp41.500.000,00`, `Rp37.800.000,00`, `Rp36.600.000,00`, `Rp12.600.000,00`], answer: `Rp42.600.000,00` }
+            ],
+            geometriA: [
+                { question: `Suku ke-8 dari barisan geometri 3, 6, 12, 24, ... adalah....`, options: [`192`, `384`, `768`, `1.536`, `3.072`], answer: `384` },
+                { question: `Suku ke-3 dan suku ke-6 dari suatu barisan geometri berturut-turut adalah 24 dan 192. Suku ke-8 barisan tersebut adalah....`, options: [`384`, `512`, `768`, `1.024`, `1.536`], answer: `768` },
+                { question: `Dari sebuah pengamatan, diketahui sebuah populasi organisme berkembang biak menjadi 3 kali lipat setiap 4 jam. Jika pada awal pengamatan terdapat 5 organisme, maka banyak organisme setelah 12 jam adalah....`, options: [`45`, `120`, `135`, `405`, `1.215`], answer: `135` },
+                { question: `Jumlah 6 suku pertama dari deret geometri 2 + 6 + 18 + ... adalah....`, options: [`242`, `364`, `484`, `728`, `1.456`], answer: `728` },
+                { question: `Jumlah deret geometri 5 – 10 + 20 – ... + 320 adalah....`, options: [`185`, `215`, `245`, `315`, `325`], answer: `215` },
+                { question: `Seutas kawat dipotong menjadi beberapa bagian membentuk barisan geometri. Panjang potongan kedua adalah 2 kali panjang potongan pertama, potongan ketiga 2 kali potongan kedua, dan seterusnya. Jika total panjang kawat adalah 315 cm dan panjang potongan terakhir adalah 160 cm, maka kawat tersebut dipotong menjadi....`, options: [`4 bagian`, `5 bagian`, `6 bagian`, `7 bagian`, `8 bagian`], answer: `6 bagian` },
+                { question: `Sebuah bola tenis dijatuhkan dari ketinggian 8 meter. Setelah memantul di lantai, bola mencapai ketinggian $\\frac{1}{2}$ dari ketinggian sebelumnya, begitu seterusnya sampai bola berhenti. Jarak total yang ditempuh bola sampai berhenti adalah....`, options: [`12 meter`, `16 meter`, `20 meter`, `24 meter`, `32 meter`], answer: `24 meter` }
+            ],
+            geometriB: [
+                { question: `Suku ke-7 dari barisan geometri 2, 6, 18, 54, ... adalah....`, options: [`486`, `729`, `1.458`, `2.187`, `4.374`], answer: `1.458` },
+                { question: `Suku ke-2 dan suku ke-5 dari suatu barisan geometri berturut-turut adalah 12 dan 324. Suku ke-7 barisan tersebut adalah....`, options: [`972`, `1.944`, `2.916`, `3.888`, `8.748`], answer: `2.916` },
+                { question: `Sebuah investasi awal sebesar Rp10.000.000,00 memiliki nilai yang menjadi dua kali lipat setiap 6 tahun. Nilai investasi tersebut setelah 24 tahun adalah....`, options: [`Rp40.000.000,00`, `Rp80.000.000,00`, `Rp160.000.000,00`, `Rp240.000.000,00`, `Rp320.000.000,00`], answer: `Rp160.000.000,00` },
+                { question: `Jumlah 5 suku pertama dari deret geometri 4 + 12 + 36 + ... adalah....`, options: [`121`, `242`, `363`, `484`, `1.452`], answer: `484` },
+                { question: `Jumlah deret geometri 3 + 6 + 12 + ... + 384 adalah....`, options: [`381`, `765`, `768`, `1.149`, `1.533`], answer: `765` },
+                { question: `Seutas pita dibagi menjadi beberapa bagian mengikuti aturan barisan geometri. Jika rasio antara potongan berikutnya dengan potongan sebelumnya adalah 3, jumlah panjang seluruh pita 728 cm, dan panjang potongan terakhir 486 cm, maka pita tersebut terbagi menjadi....`, options: [`4 bagian`, `5 bagian`, `6 bagian`, `7 bagian`, `8 bagian`], answer: `6 bagian` },
+                { question: `Sebuah bola bekel dijatuhkan dari ketinggian 12 meter. Setiap kali memantul, bola mencapai ketinggian $\\frac{1}{3}$ dari ketinggian sebelumnya hingga akhirnya berhenti. Jarak total lintasan bola adalah....`, options: [`16 meter`, `18 meter`, `24 meter`, `30 meter`, `36 meter`], answer: `24 meter` }
+            ]
+        };
+
+        const loginPage = document.getElementById('login-page');
+        const examPage = document.getElementById('exam-page');
+        const resultPage = document.getElementById('result-page');
+        const startExamButton = document.getElementById('start-exam');
+        const finishExamTopButton = document.getElementById('finish-exam-top');
+        const flagButton = document.getElementById('flag-button');
+        const prevButton = document.getElementById('prev-button');
+        const nextButton = document.getElementById('next-button');
+        const questionPanel = document.getElementById('question-panel');
+        const optionsContainer = document.getElementById('options-container');
+        const scratchpadCanvas = document.getElementById('scratchpad');
+        const penToolButton = document.getElementById('pen-tool');
+        const eraserToolButton = document.getElementById('eraser-tool');
+        const resetToolButton = document.getElementById('reset-tool');
+        const timerDisplay = document.getElementById('timer');
+        const retryButton = document.getElementById('retry-button');
+        const confirmModal = document.getElementById('confirm-modal');
+        const modalConfirmButton = document.getElementById('modal-confirm');
+        const modalCancelButton = document.getElementById('modal-cancel');
+        const modalMessage = document.getElementById('modal-message');
+        const modalButtons = document.getElementById('modal-buttons');
+        const eraserSizeSlider = document.getElementById('eraser-size-slider');
+        const mouseTracker = document.getElementById('mouse-tracker');
+        const signaturePad = document.getElementById('signature-pad');
+        const resetSignatureButton = document.getElementById('reset-signature');
+        const resumeModal = document.getElementById('resume-modal');
+        const resumeConfirmButton = document.getElementById('resume-confirm');
+        const resumeNewButton = document.getElementById('resume-new');
+        const questionCounter = document.getElementById('question-counter');
+
+        const ctx = scratchpadCanvas.getContext('2d');
+        const sigCtx = signaturePad.getContext('2d');
+        let drawing = false, drawingSig = false;
+        let lastX = 0, lastY = 0, lastSigX = 0, lastSigY = 0;
+        let examQuestions = [], userAnswers = [], userFlags = [], scratchpadData = [];
+        let currentQuestionIndex = -1;
+        let timerInterval;
+        let remainingTime;
+        let currentTool = 'pen';
+        const TOTAL_QUESTIONS = 10;
+        const DURATION_SECONDS_DEFAULT = 40 * 60;
+        const DURATION_SECONDS_RETRY = 30 * 60;
+        const EXAM_STORAGE_KEY = 'barisanDeretExamSession';
+
+        function renderMath() {
+            renderMathInElement(document.body, {
+                delimiters: [ {left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false} ]
+            });
+        }
+        
+        function switchPage(activePage) {
+            [loginPage, examPage, resultPage].forEach(page => {
+                const isTarget = page === activePage;
+                if (isTarget) {
+                    page.classList.remove('hidden');
+                    void page.offsetWidth; 
+                    page.style.opacity = 1;
+                } else {
+                    page.style.opacity = 0;
+                    setTimeout(() => page.classList.add('hidden'), 500);
+                }
+            });
+        }
+
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function generateUniqueQuestions() {
+            const { aritmatikaA, aritmatikaB, geometriA, geometriB } = bankSoal;
+            let selectedQuestions = [];
+            const aritmatikaIndices = Array.from({ length: aritmatikaA.length }, (_, i) => i);
+            shuffle(aritmatikaIndices);
+            chosenAritmatikaIndices = aritmatikaIndices.slice(0, 5);
+            chosenAritmatikaIndices.forEach(index => {
+                selectedQuestions.push(Math.random() < 0.5 ? aritmatikaA[index] : aritmatikaB[index]);
+            });
+            const geometriIndices = Array.from({ length: geometriA.length }, (_, i) => i);
+            shuffle(geometriIndices);
+            chosenGeometriIndices = geometriIndices.slice(0, 5);
+            chosenGeometriIndices.forEach(index => {
+                selectedQuestions.push(Math.random() < 0.5 ? geometriA[index] : geometriB[index]);
+            });
+            shuffle(selectedQuestions);
+            examQuestions = selectedQuestions.map(q => ({ ...q, options: [...q.options] }));
+            userAnswers = Array(TOTAL_QUESTIONS).fill(null);
+            userFlags = Array(TOTAL_QUESTIONS).fill(false);
+            scratchpadData = Array(TOTAL_QUESTIONS).fill(null);
+        }
+
+        function displayQuestion(index) {
+            if (currentQuestionIndex !== -1 && index !== currentQuestionIndex) {
+                 saveCanvasState(currentQuestionIndex);
+                 saveExamState();
+            }
+            currentQuestionIndex = index;
+            const questionData = examQuestions[currentQuestionIndex];
+            if (!questionData) return;
+            questionCounter.textContent = `Soal ${currentQuestionIndex + 1} dari ${TOTAL_QUESTIONS}`;
+            document.getElementById('question-text').innerHTML = questionData.question;
+            optionsContainer.innerHTML = '';
+            const optionLetters = ['A', 'B', 'C', 'D', 'E'];
+            questionData.options.forEach((option, i) => {
+                const button = document.createElement('button');
+                button.className = 'option-button';
+                button.dataset.value = option;
+                button.innerHTML = `<span class="w-8 h-8 bg-white bg-opacity-50 rounded-full flex items-center justify-center font-semibold text-indigo-600">${optionLetters[i]}</span><span class="math-text">${option}</span>`;
+                button.onclick = () => selectOption(option);
+                optionsContainer.appendChild(button);
+            });
+            const currentAnswer = userAnswers[currentQuestionIndex];
+            if (currentAnswer !== null) {
+                const selectedButton = optionsContainer.querySelector(`[data-value="${currentAnswer.replace(/\\/g, '\\\\')}"]`);
+                if(selectedButton) selectedButton.classList.add('selected');
+            }
+            updateNavButtons();
+            updateActionButtons();
+            updateQuestionPanel();
+            renderMath();
+            loadCanvasState(currentQuestionIndex);
+        }
+
+        function selectOption(selectedOption) {
+            userAnswers[currentQuestionIndex] = selectedOption;
+            updateQuestionPanel();
+            displayQuestion(currentQuestionIndex);
+            saveExamState();
+            checkExamCompletionStatus();
+        }
+
+        function updateNavButtons() {
+            prevButton.style.visibility = currentQuestionIndex === 0 ? 'hidden' : 'visible';
+            nextButton.style.visibility = currentQuestionIndex === TOTAL_QUESTIONS - 1 ? 'hidden' : 'visible';
+        }
+        
+        function updateActionButtons() {
+            const text = userFlags[currentQuestionIndex] ? 'Hapus Tanda' : 'Ragu-ragu';
+            flagButton.innerHTML = `🚩 ${text}`;
+            flagButton.classList.toggle('bg-red-500', userFlags[currentQuestionIndex]);
+            flagButton.classList.toggle('hover:bg-red-600', userFlags[currentQuestionIndex]);
+            flagButton.classList.toggle('bg-yellow-500', !userFlags[currentQuestionIndex]);
+            flagButton.classList.toggle('hover:bg-yellow-600', !userFlags[currentQuestionIndex]);
+        }
+
+        function updateQuestionPanel() {
+            questionPanel.innerHTML = '';
+            for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+                const item = document.createElement('div');
+                item.className = 'question-panel-item';
+                item.textContent = i + 1;
+                item.classList.remove('current', 'flagged', 'answered');
+                if (i === currentQuestionIndex) item.classList.add('current');
+                else if (userFlags[i]) item.classList.add('flagged');
+                else if (userAnswers[i] !== null) item.classList.add('answered');
+                item.onclick = () => displayQuestion(i);
+                questionPanel.appendChild(item);
+            }
+        }
+        
+        function checkExamCompletionStatus() {
+            const allAnswered = userAnswers.every(answer => answer !== null);
+            const noFlags = userFlags.every(flag => flag === false);
+            finishExamTopButton.disabled = !(allAnswered && noFlags);
+        }
+
+        function startTimer(duration) {
+            remainingTime = duration;
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                const minutes = Math.floor(remainingTime / 60);
+                const seconds = remainingTime % 60;
+                timerDisplay.textContent = `Waktu: ${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                if (remainingTime < 300) timerDisplay.classList.add('animate-pulse');
+                if (remainingTime < 0) {
+                    clearInterval(timerInterval);
+                    finishExam();
+                }
+                remainingTime--;
+            }, 1000);
+        }
+
+        function finishExam() {
+            saveCanvasState(currentQuestionIndex);
+            clearInterval(timerInterval);
+            clearExamState();
+            switchPage(resultPage);
+            showResults();
+        }
+
+        function showResults() {
+            const name = document.getElementById('nama-siswa').value;
+            const className = document.getElementById('kelas-siswa').value;
+            document.getElementById('result-name').textContent = name;
+            document.getElementById('result-class').textContent = className;
+            document.getElementById('nama-ttd').textContent = name;
+            document.getElementById('tanggal-pengerjaan').textContent = getFormattedDateWITA();
+            document.getElementById('waktu-pengerjaan').textContent = getFormattedTimeWITA();
+            let score = 0;
+            const summaryTable = document.getElementById('summary-table');
+            summaryTable.innerHTML = '';
+            examQuestions.forEach((q, i) => {
+                const userAnswer = userAnswers[i];
+                const isCorrect = userAnswer === q.answer;
+                if (isCorrect) score += 10;
+                const card = document.createElement('div');
+                card.className = 'p-4 rounded-lg shadow-sm border';
+                card.style.backgroundColor = isCorrect ? 'rgba(72, 187, 120, 0.1)' : 'rgba(239, 68, 68, 0.25)';
+                card.style.borderColor = isCorrect ? 'rgba(72, 187, 120, 0.3)' : 'rgba(239, 68, 68, 0.4)';
+                const detailsId = `details-${i}`;
+                card.innerHTML = `
+                    <p class="font-bold mb-2">Soal ${i + 1}</p>
+                    <div class="text-sm mb-2">${q.question}</div>
+                    <p class="text-sm mt-4">Jawaban Anda: <span class="font-semibold">${userAnswer || 'Tidak dijawab'}</span></p>
+                    <div id="${detailsId}" class="hidden mt-4 pt-4 border-t">
+                        <p class="text-sm">Jawaban Benar: <span class="font-semibold">${q.answer}</span></p>
+                        <div class="scratchpad-summary-container bg-white mt-4 rounded-lg border border-gray-300"></div>
+                    </div>
+                    <button class="toggle-details-btn mt-4">Tampilkan Rincian</button>`;
+                if (scratchpadData[i]) {
+                    const scratchpadContainer = card.querySelector('.scratchpad-summary-container');
+                    const scratchpadImg = new Image();
+                    scratchpadImg.src = scratchpadData[i];
+                    scratchpadImg.className = 'w-full';
+                    scratchpadContainer.appendChild(scratchpadImg);
+                } else {
+                    card.querySelector('.scratchpad-summary-container').remove();
+                }
+                summaryTable.appendChild(card);
+            });
+            summaryTable.querySelectorAll('.toggle-details-btn').forEach((btn, i) => {
+                btn.addEventListener('click', () => {
+                    const details = document.getElementById(`details-${i}`);
+                    details.classList.toggle('hidden');
+                    btn.textContent = details.classList.contains('hidden') ? 'Tampilkan Rincian' : 'Sembunyikan Rincian';
+                });
+            });
+            document.getElementById('final-score').textContent = score;
+            let medalImage = '', motivationText = '';
+            const keteranganBox = document.getElementById('keterangan-box');
+            if (score >= 90) {
+                medalImage = 'https://cdn-icons-png.flaticon.com/512/2583/2583344.png';
+                motivationText = 'Luar biasa! Kamu benar-benar menguasai materi ini.';
+                createConfetti();
+            } else if (score >= 70) {
+                medalImage = 'https://cdn-icons-png.flaticon.com/512/2583/2583319.png';
+                motivationText = 'Kerja bagus! Sedikit lagi menuju kesempurnaan.';
+            } else {
+                medalImage = 'https://cdn-icons-png.flaticon.com/512/2583/2583434.png';
+                motivationText = 'Jangan menyerah! Setiap usaha adalah langkah maju.';
+            }
+            keteranganBox.innerHTML = `
+                <img src="${medalImage}" alt="Medali" class="mx-auto w-24 h-24 mb-2">
+                <h2 class="text-2xl font-bold">Keterangan</h2>
+                <p class="text-lg mt-2">${motivationText}</p>`;
+            setupSignaturePad();
+            renderMath();
+        }
+
+        function setupCanvas(canvas, context) {
+            setTimeout(() => {
+                const rect = canvas.getBoundingClientRect();
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+                context.lineWidth = 3;
+                context.lineCap = 'round';
+                context.strokeStyle = '#000000';
+            }, 100);
+        }
+        
+        function getPos(canvas, e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * (canvas.width / rect.width),
+                y: (clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+        function startDrawing(e) { e.preventDefault(); drawing = true; const pos = getPos(scratchpadCanvas, e); [lastX, lastY] = [pos.x, pos.y]; }
+        function stopDrawing(e) { if (!drawing) return; e.preventDefault(); drawing = false; saveCanvasState(currentQuestionIndex); saveExamState(); }
+        function draw(e) {
+            e.preventDefault(); if (!drawing) return; const pos = getPos(scratchpadCanvas, e);
+            ctx.beginPath(); ctx.moveTo(lastX, lastY);
+            if (currentTool === 'pen') {
+                ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = '#000000'; ctx.lineWidth = 3;
+            } else {
+                ctx.globalCompositeOperation = 'destination-out'; ctx.lineWidth = eraserSizeSlider.value;
+            }
+            ctx.lineTo(pos.x, pos.y); ctx.stroke();
+            [lastX, lastY] = [pos.x, pos.y];
+        }
+        function setupSignaturePad() {
+            setupCanvas(signaturePad, sigCtx);
+            ['mousedown', 'touchstart'].forEach(evt => signaturePad.addEventListener(evt, startDrawingSig, { passive: false }));
+            ['mousemove', 'touchmove'].forEach(evt => signaturePad.addEventListener(evt, drawSig, { passive: false }));
+            ['mouseup', 'mouseleave', 'touchend'].forEach(evt => signaturePad.addEventListener(evt, stopDrawingSig, { passive: false }));
+        }
+        function startDrawingSig(e) { e.preventDefault(); drawingSig = true; const pos = getPos(signaturePad, e); [lastSigX, lastSigY] = [pos.x, pos.y]; }
+        function stopDrawingSig(e) { e.preventDefault(); drawingSig = false; }
+        function drawSig(e) {
+            e.preventDefault(); if (!drawingSig) return; const pos = getPos(signaturePad, e);
+            sigCtx.beginPath(); sigCtx.moveTo(lastSigX, lastSigY);
+            sigCtx.lineTo(pos.x, pos.y); sigCtx.stroke();
+            [lastSigX, lastSigY] = [pos.x, pos.y];
+        }
+
+        function updateTracker(e) {
+            const rect = scratchpadCanvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            mouseTracker.style.left = `${clientX - rect.left}px`;
+            mouseTracker.style.top = `${clientY - rect.top}px`;
+            const size = eraserSizeSlider.value;
+            mouseTracker.style.width = `${size}px`;
+            mouseTracker.style.height = `${size}px`;
+        }
+
+        function saveCanvasState(index) { if (index >= 0) scratchpadData[index] = scratchpadCanvas.toDataURL(); }
+        function loadCanvasState(index) {
+            ctx.clearRect(0, 0, scratchpadCanvas.width, scratchpadCanvas.height);
+            const dataURL = scratchpadData[index];
+            if (dataURL) {
+                const img = new Image();
+                img.onload = () => { ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(img, 0, 0, scratchpadCanvas.width, scratchpadCanvas.height); };
+                img.src = dataURL;
+            }
+        }
+        function clearCanvas() { ctx.clearRect(0, 0, scratchpadCanvas.width, scratchpadCanvas.height); saveCanvasState(currentQuestionIndex); saveExamState(); }
+        
+        function setTool(tool) {
+            currentTool = tool;
+            penToolButton.classList.toggle('active', tool === 'pen');
+            eraserToolButton.classList.toggle('active', tool === 'eraser');
+            mouseTracker.style.display = (tool === 'eraser') ? 'block' : 'none';
+            scratchpadCanvas.style.cursor = (tool === 'pen') ? 'crosshair' : 'none';
+        }
+
+        function createConfetti() {
+            const container = document.getElementById('confetti-container'); container.innerHTML = '';
+            const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#009688', '#4caf50', '#ffeb3b', '#ff9800'];
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                confetti.style.animationDuration = Math.random() * 3 + 3 + 's';
+                container.appendChild(confetti);
+            }
+            setTimeout(() => { container.innerHTML = ''; }, 6000);
+        }
+        function getFormattedDateWITA() { return new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Makassar' }); }
+        function getFormattedTimeWITA() { return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Makassar', timeZoneName: 'short' }); }
+        function showCustomModal(message, confirmText, cancelText, onConfirm) {
+            modalMessage.textContent = message;
+            modalButtons.style.display = 'flex';
+            modalConfirmButton.textContent = confirmText;
+            modalCancelButton.textContent = cancelText;
+            modalConfirmButton.onclick = onConfirm;
+            confirmModal.style.display = 'flex';
+        }
+        function saveExamState() {
+            if (currentQuestionIndex < 0) return;
+            const state = {
+                namaSiswa: document.getElementById('nama-siswa').value,
+                kelasSiswa: document.getElementById('kelas-siswa').value,
+                examQuestions, userAnswers, userFlags, scratchpadData,
+                currentQuestionIndex, remainingTime
+            };
+            localStorage.setItem(EXAM_STORAGE_KEY, JSON.stringify(state));
+        }
+        function clearExamState() { localStorage.removeItem(EXAM_STORAGE_KEY); }
+        function checkForSavedState() { if (localStorage.getItem(EXAM_STORAGE_KEY)) { resumeModal.style.display = 'flex'; } }
+        function resumeExam() {
+            const savedState = JSON.parse(localStorage.getItem(EXAM_STORAGE_KEY)); if (!savedState) return;
+            document.getElementById('nama-siswa').value = savedState.namaSiswa;
+            document.getElementById('kelas-siswa').value = savedState.kelasSiswa;
+            examQuestions = savedState.examQuestions; userAnswers = savedState.userAnswers; userFlags = savedState.userFlags; scratchpadData = savedState.scratchpadData;
+            switchPage(examPage);
+            setupCanvas(scratchpadCanvas, ctx);
+            displayQuestion(savedState.currentQuestionIndex);
+            startTimer(savedState.remainingTime);
+            checkExamCompletionStatus();
+        }
+        function restartExam() {
+            switchPage(examPage);
+            generateUniqueQuestions();
+            setupCanvas(scratchpadCanvas, ctx);
+            displayQuestion(0);
+            startTimer(DURATION_SECONDS_RETRY);
+            saveExamState();
+            checkExamCompletionStatus();
+        }
+        startExamButton.addEventListener('click', () => {
+            if (document.getElementById('nama-siswa').value.trim() === '' || document.getElementById('kelas-siswa').value === '') {
+                showCustomModal('Nama dan Kelas tidak boleh kosong!', 'OK', '', () => confirmModal.style.display = 'none');
+                modalButtons.style.display = 'none';
+                modalCancelButton.style.display = 'none';
+                return;
+            }
+            clearExamState(); 
+            switchPage(examPage);
+            generateUniqueQuestions();
+            setupCanvas(scratchpadCanvas, ctx);
+            displayQuestion(0);
+            startTimer(DURATION_SECONDS_DEFAULT);
+            saveExamState();
+            checkExamCompletionStatus();
+        });
+        finishExamTopButton.addEventListener('click', () => { showCustomModal('Apakah Anda yakin ingin menyelesaikan asesmen?', 'Ya, Selesaikan', 'Batal', () => { confirmModal.style.display = 'none'; finishExam(); }); });
+        retryButton.addEventListener('click', () => { showCustomModal('Ujian akan dimulai lagi dari awal, sudah siap?', 'Mulai', 'Batal', () => { confirmModal.style.display = 'none'; restartExam(); }); });
+        nextButton.addEventListener('click', () => { if (currentQuestionIndex < TOTAL_QUESTIONS - 1) displayQuestion(currentQuestionIndex + 1); });
+        prevButton.addEventListener('click', () => { if (currentQuestionIndex > 0) displayQuestion(currentQuestionIndex - 1); });
+        flagButton.addEventListener('click', () => { userFlags[currentQuestionIndex] = !userFlags[currentQuestionIndex]; updateQuestionPanel(); updateActionButtons(); saveExamState(); checkExamCompletionStatus(); });
+        penToolButton.addEventListener('click', () => setTool('pen'));
+        eraserToolButton.addEventListener('click', () => setTool('eraser'));
+        resetToolButton.addEventListener('click', clearCanvas);
+        eraserSizeSlider.addEventListener('input', (e) => {
+            if (currentTool === 'eraser') {
+                const size = e.target.value;
+                mouseTracker.style.width = `${size}px`;
+                mouseTracker.style.height = `${size}px`;
+            }
+        });
+        resetSignatureButton.addEventListener('click', () => sigCtx.clearRect(0, 0, signaturePad.width, signaturePad.height));
+        modalCancelButton.addEventListener('click', () => confirmModal.style.display = 'none');
+        resumeConfirmButton.addEventListener('click', () => { resumeModal.style.display = 'none'; resumeExam(); });
+        resumeNewButton.addEventListener('click', () => { resumeModal.style.display = 'none'; clearExamState(); });
+        window.addEventListener('resize', () => {
+              const currentDrawing = scratchpadCanvas.toDataURL();
+              setupCanvas(scratchpadCanvas, ctx);
+              const img = new Image();
+              img.onload = () => ctx.drawImage(img, 0, 0, scratchpadCanvas.width, scratchpadCanvas.height);
+              img.src = currentDrawing;
+              if(!resultPage.classList.contains('hidden')) {
+                  const currentSig = signaturePad.toDataURL();
+                  setupCanvas(signaturePad, sigCtx);
+                  const sigImg = new Image();
+                  sigImg.onload = () => sigCtx.drawImage(sigImg, 0, 0, signaturePad.width, signaturePad.height);
+                  sigImg.src = currentSig;
+              }
+        });
+        ['mousedown', 'touchstart'].forEach(evt => scratchpadCanvas.addEventListener(evt, startDrawing, { passive: false }));
+        ['mousemove', 'touchmove'].forEach(evt => { scratchpadCanvas.addEventListener(evt, draw, { passive: false }); scratchpadCanvas.addEventListener(evt, updateTracker, { passive: false }); });
+        ['mouseup', 'touchend'].forEach(evt => scratchpadCanvas.addEventListener(evt, stopDrawing, { passive: false }));
+        scratchpadCanvas.addEventListener('mouseenter', (e) => {
+            if (currentTool === 'eraser') {
+                mouseTracker.style.display = 'block';
+                updateTracker(e);
+            }
+        });
+        scratchpadCanvas.addEventListener('mouseleave', () => {
+            drawing = false;
+            mouseTracker.style.display = 'none';
+        });
+
+        checkForSavedState();
+    });
+    </script>
+</body>
+</html>
+
+
